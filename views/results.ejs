@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= title %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="bg-gray-900 text-gray-300">
+  <div class="aurora-background"></div>
+  
+  <header class="bg-gray-900/80 sticky top-0 z-20 border-b border-gray-700 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between py-3">
+        <a href="/" class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">
+          QuickFind
+        </a>
+        <form action="/search" method="GET" class="flex-1 max-w-2xl mx-4 sm:mx-8">
+          <div class="relative">
+            <input type="text" name="q" value="<%= query %>" class="w-full pl-5 pr-12 py-2.5 border border-gray-600 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-800 text-white shadow-sm" />
+            <button type="submit" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-blue-500">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </button>
+          </div>
+        </form>
+        <button id="darkModeToggle" class="p-2 rounded-full hover:bg-gray-700">
+          <svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path class="dark:hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            <path class="hidden dark:block" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <nav class="flex space-x-2 text-sm font-medium -mb-px">
+        <a href="/search?q=<%= query %>&type=all" class="search-tab <%= searchType === 'all' ? 'active' : '' %>">
+          <svg class="w-4 h-4 mr-1.5" fill="currentColor" viewBox="0 0 20 20"><path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+          All
+        </a>
+        <a href="/search?q=<%= query %>&type=image" class="search-tab <%= searchType === 'image' ? 'active' : '' %>">
+          <svg class="w-4 h-4 mr-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path></svg>
+          Images
+        </a>
+        <a href="/search?q=<%= query %>&type=video" class="search-tab <%= searchType === 'video' ? 'active' : '' %>">
+          <svg class="w-4 h-4 mr-1.5" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 7.106A1 1 0 0014 8v4a1 1 0 001.553.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg>
+          Videos
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 relative">
+    <div class="mb-4 text-sm text-gray-400">
+      <% if (typeof searchTime !== 'undefined') { %>
+        About <%= (locals.webResults || locals.imageResults || locals.videoResults || []).length %> results (<%= searchTime %> seconds)
+      <% } %>
+    </div>
+    
+    <% if (searchType === 'all') { %>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-8">
+          <% if (webResults && webResults.length > 0) { %>
+            <div class="space-y-8">
+              <% webResults.forEach(result => { %>
+                <div class="group">
+                  <div class="flex items-center mb-1">
+                    <img src="https://www.google.com/s2/favicons?domain=<%= result.displayUrl %>&sz=16" alt="favicon" class="w-4 h-4 mr-2 rounded-full">
+                    <span class="text-sm text-gray-400"><%= result.displayUrl %></span>
+                  </div>
+                  <a href="<%= result.url %>" target="_blank" rel="noopener noreferrer" class="text-xl text-blue-400 group-hover:underline"><%- result.title %></a>
+                  <p class="text-gray-300 text-sm mt-1"><%- result.snippet %></p>
+                </div>
+              <% }); %>
+            </div>
+          <% } %>
+        </div>
+        <% if (aiAnswer) { %>
+          <div class="lg:col-span-4">
+            <div class="bg-gray-800/50 rounded-lg border border-gray-700 p-5 sticky top-36 backdrop-blur-sm">
+              <h2 class="text-lg font-semibold text-white mb-3">✨ AI Answer</h2>
+              <div class="text-gray-300 leading-relaxed"><%- aiAnswer %></div>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+    
+    <% if (searchType === 'image') { %>
+      <div class="image-grid">
+        <% if (locals.imageResults && imageResults.length > 0) { %>
+          <% imageResults.forEach(result => { %>
+            <div class="group relative bg-gray-800 rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow aspect-square">
+              <a href="<%= result.url %>" target="_blank" rel="noopener noreferrer" class="block w-full h-full">
+                <img 
+                  src="<%= result.thumbnail || result.imageUrl %>" 
+                  alt="<%= result.title %>" 
+                  class="w-full h-full object-cover group-hover:opacity-90 transition-opacity"
+                  loading="lazy"
+                  onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMzMzIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM2NjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5JbWFnZSBub3QgYXZhaWxhYmxlPC90ZXh0Pjwvc3ZnPg=='"
+                />
+              </a>
+              <div class="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/80 to-transparent">
+                <p class="text-white text-xs font-medium truncate" title="<%= result.title %>">
+                  <%= result.title %>
+                </p>
+                <p class="text-gray-300 text-xs truncate mt-1" title="<%= result.displayUrl %>">
+                  <%= result.displayUrl %>
+                </p>
+              </div>
+            </div>
+          <% }); %>
+        <% } else { %>
+          <div class="col-span-full text-center py-12">
+            <h3 class="text-lg font-medium text-white">No images found</h3>
+            <p class="text-gray-400 mt-2">
+              <% if (!process.env.GOOGLE_API_KEY || !process.env.GOOGLE_SEARCH_ENGINE_ID) { %>
+                Image search requires Google API keys to be configured.
+              <% } else { %>
+                Try a different search term or check your API configuration.
+              <% } %>
+            </p>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+
+    <% if (searchType === 'video') { %>
+      <div class="space-y-8">
+        <% if (locals.videoResults && videoResults.length > 0) { %>
+          <% videoResults.forEach(result => { %>
+            <div class="flex flex-col sm:flex-row gap-4">
+              <% if (result.pagemap?.cse_thumbnail?.[0]?.src) { %>
+                <a href="<%= result.url %>" class="block sm:w-1/3 lg:w-1/4 flex-shrink-0">
+                  <img src="<%= result.pagemap.cse_thumbnail[0].src %>" alt="Video thumbnail" class="rounded-lg w-full h-auto object-cover aspect-video">
+                </a>
+              <% } %>
+              <div class="flex-grow">
+                <div class="flex items-center mb-1">
+                  <img src="https://www.google.com/s2/favicons?domain=<%= result.displayUrl %>&sz=16" alt="favicon" class="w-4 h-4 mr-2 rounded-full">
+                  <span class="text-sm text-gray-400"><%= result.displayUrl %></span>
+                </div>
+                <a href="<%= result.url %>" target="_blank" rel="noopener noreferrer" class="text-lg text-blue-400 hover:underline"><%- result.title %></a>
+                <p class="text-gray-300 text-sm mt-1"><%- result.snippet %></p>
+              </div>
+            </div>
+          <% }); %>
+        <% } else { %>
+          <div class="text-center py-12">
+            <h3 class="text-lg font-medium text-white">No videos found</h3>
+            <p class="text-gray-400 mt-2">Try a different search term.</p>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+
+    <% if ((!locals.webResults || webResults.length === 0) && (!locals.imageResults || imageResults.length === 0) && (!locals.videoResults || videoResults.length === 0)) { %>
+      <div class="text-center py-12">
+        <h3 class="mt-4 text-lg font-medium text-white">No results found for "<%= query %>"</h3>
+        <p class="mt-2 text-gray-400">Try searching for something else or check your spelling.</p>
+      </div>
+    <% } %>
+    
+  </main>
+
+  <script src="/js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+/* General Body & Background Styling */
+body {
+  position: relative;
+  font-family: 'Inter', sans-serif; /* A clean, modern font */
+}
+
+.aurora-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  background-color: #0d1117; /* Dark background color */
+  overflow: hidden;
+}
+
+.aurora-background::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150vw;
+  height: 150vh;
+  background: radial-gradient(circle, rgba(29, 78, 216, 0.2) 0%, rgba(29, 78, 216, 0) 60%),
+              radial-gradient(circle at top right, rgba(109, 40, 217, 0.25) 0%, rgba(109, 40, 217, 0) 50%);
+  transform-origin: center;
+  animation: rotateAurora 20s linear infinite;
+  opacity: 0.7;
+}
+
+@keyframes rotateAurora {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* Homepage Suggestion Pills */
+.suggestion-pill {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #a5b4fc; /* Light indigo text */
+  transition: all 0.2s ease-in-out;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.suggestion-pill:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+
+/* Results Page: Active Search Tab */
+.search-tab {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 2px solid transparent;
+  color: #9ca3af; /* Gray text for inactive tabs */
+  transition: all 0.2s ease;
+}
+.search-tab:hover {
+  color: #e5e7eb; /* Lighter gray on hover */
+}
+.search-tab.active {
+  color: #60a5fa; /* Blue for active tab */
+  border-bottom-color: #60a5fa;
+}
+
+
+
+/* Results Page: Image Grid */
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+}
+/* Voice Search Animation */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Image Upload Styles */
+#imageDropZone.dragover {
+  border-color: #3b82f6;
+  background-color: #eff6ff;
+}
+
+.dark #imageDropZone.dragover {
+  background-color: #374151;
+}
+
+/* Modal Styles */
+.fixed {
+  position: fixed;
+}
+
+.hidden {
+  display: none;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .pr-20 {
+    padding-right: 5rem;
+  }
+  
+  #voiceSearchBtn,
+  #imageSearchBtn {
+    right: 4rem;
+  }
+}

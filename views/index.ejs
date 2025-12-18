@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= title %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="h-full bg-gray-900 text-gray-200">
+  <div class="aurora-background"></div>
+
+  <div class="min-h-full flex flex-col justify-center items-center px-4 relative">
+    <div class="max-w-2xl w-full">
+      <div class="text-center mb-10">
+        <h1 class="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 mb-3">
+          QuickFind
+        </h1>
+        <p class="text-xl text-gray-400">
+          Powerful Search Engine
+        </p>
+      </div>
+
+      <form action="/search" method="GET" class="mb-8" id="text-search-form">
+        <div class="relative">
+          <input
+            type="text"
+            name="q"
+            placeholder="Ask anything or search the web..."
+            class="w-full pl-6 pr-40 py-4 text-lg bg-gray-800/50 border border-gray-600 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-white shadow-lg backdrop-blur-sm"
+            autocomplete="off"
+          />
+          <div class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center space-x-1">
+              <button type="button" id="image-search-btn" title="Search by image" class="p-2 text-gray-400 hover:text-white rounded-full transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+              </button>
+               <button type="button" id="audio-search-btn" title="Search by audio" class="p-2 text-gray-400 hover:text-white rounded-full transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+              </button>
+              <button type="submit" title="Search" class="p-2.5 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              </button>
+          </div>
+        </div>
+      </form>
+
+      <form action="/search-by-file" method="POST" enctype="multipart/form-data" class="hidden" id="file-search-form">
+          <input type="image" name="uploaded_file" id="file-input" accept="image/*,audio/*" />
+      </form>
+
+      <div class="text-center">
+        <p class="text-gray-500 mb-4 text-sm">Try asking:</p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button onclick="setQuery('Explain quantum computing')" class="suggestion-pill px-4 py-2 rounded-full text-sm">Explain quantum computing</button>
+          <button onclick="setQuery('Latest AI news')" class="suggestion-pill px-4 py-2 rounded-full text-sm">Latest AI news</button>
+          <button onclick="setQuery('How does photosynthesis work')" class="suggestion-pill px-4 py-2 rounded-full text-sm">How does photosynthesis work</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function setQuery(query) {
+      const searchInput = document.querySelector('#text-search-form input[name="q"]');
+      searchInput.value = query;
+      searchInput.form.submit();
+    }
+
+    const imageSearchBtn = document.getElementById('image-search-btn');
+    const audioSearchBtn = document.getElementById('audio-search-btn');
+    const fileInput = document.getElementById('file-input');
+    const fileForm = document.getElementById('file-search-form');
+
+    imageSearchBtn.addEventListener('click', () => {
+        fileInput.accept = 'image/*';
+        fileInput.click();
+    });
+
+    audioSearchBtn.addEventListener('click', () => {
+        fileInput.accept = 'audio/*';
+        fileInput.click();
+    });
+
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files.length > 0) {
+            fileForm.submit();
+        }
+    });
+  </script>
+</body>
+</html>
